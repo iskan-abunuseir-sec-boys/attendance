@@ -9,13 +9,13 @@
     --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #475569;
     --primary: #1e3a8a; --primary2: #2563eb; --accent: #b45309; --border: #cbd5e1;
     --ok-bg: #dcfce7; --ok-tx: #166534; --warn-bg: #fef9c3; --warn-tx: #854d0e;
-    --err-bg: #fee2e2; --err-tx: #991b1b; --inp-bg: #ffffff;
+    --err-bg: #fee2e2; --err-tx: #991b1b; --inp-bg: #ffffff; --chip-bg: #dbeafe; --chip-tx: #1e3a8a;
   }
   body.dark {
     --bg: #020617; --card: #0f172a; --text: #f8fafc; --muted: #94a3b8;
     --primary: #38bdf8; --primary2: #0284c7; --accent: #facc15; --border: #334155;
     --ok-bg: #052e16; --ok-tx: #86efac; --warn-bg: #422006; --warn-tx: #fde047;
-    --err-bg: #450a0a; --err-tx: #fca5a5; --inp-bg: #1e293b;
+    --err-bg: #450a0a; --err-tx: #fca5a5; --inp-bg: #1e293b; --chip-bg: #1e3a8a; --chip-tx: #fef08a;
   }
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
   body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); direction: rtl; transition: 0.2s; }
@@ -23,7 +23,7 @@
   .top-bar {
     display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     background: var(--card); border: 2px solid var(--primary); border-radius: 16px;
-    padding: 12px 16px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    padding: 12px 16px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.08);
   }
   .brand { display: flex; align-items: center; gap: 12px; }
   .brand img { height: 50px; border-radius: 10px; object-fit: contain; }
@@ -32,33 +32,34 @@
   .btn {
     border: 2px solid var(--primary); background: var(--primary); color: #fff;
     padding: 11px 16px; border-radius: 12px; font-size: 15.5px; font-weight: 900;
-    cursor: pointer; transition: 0.18s; text-align: center;
+    cursor: pointer; transition: 0.16s; text-align: center;
   }
   body.dark .btn { color: #020617; }
   .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
   .btn-sec { background: transparent; color: var(--text); border-color: var(--border); }
   body.dark .btn-sec { color: var(--text); }
   .btn-danger { background: #dc2626; border-color: #dc2626; color: #fff !important; }
   .btn-ok { background: #16a34a; border-color: #16a34a; color: #fff !important; }
-  .btn-sm { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+  .btn-sm { padding: 6px 11px; font-size: 13px; border-radius: 9px; }
   .btn-full { width: 100%; display: block; }
   .card {
     background: var(--card); border: 2px solid var(--border); border-radius: 16px;
-    padding: 18px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    padding: 16px; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.06);
   }
-  .auth-card { max-width: 470px; margin: 26px auto; border-color: var(--primary); }
-  label { display: block; font-size: 14.5px; font-weight: 900; margin-bottom: 5px; }
+  .auth-card { max-width: 470px; margin: 24px auto; border-color: var(--primary); }
+  label { display: block; font-size: 14px; font-weight: 900; margin-bottom: 4px; }
   input, select {
-    width: 100%; padding: 11px 13px; border-radius: 11px; border: 2px solid var(--border);
-    background: var(--inp-bg); color: var(--text); font-size: 15.5px; font-weight: 800;
-    margin-bottom: 11px; outline: none;
+    width: 100%; padding: 10px 12px; border-radius: 11px; border: 2px solid var(--border);
+    background: var(--inp-bg); color: var(--text); font-size: 15px; font-weight: 800;
+    margin-bottom: 10px; outline: none;
   }
   input:focus, select:focus { border-color: var(--primary); }
   .msg { padding: 11px 14px; border-radius: 11px; font-size: 14.5px; font-weight: 800; margin-bottom: 12px; line-height: 1.55; }
   .msg-ok { background: var(--ok-bg); color: var(--ok-tx); border: 1.5px solid var(--ok-tx); }
   .msg-warn { background: var(--warn-bg); color: var(--warn-tx); border: 1.5px solid var(--warn-tx); }
   .msg-err { background: var(--err-bg); color: var(--err-tx); border: 1.5px solid var(--err-tx); }
-  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
   .tab-btn {
     flex: 1; min-width: 135px; padding: 11px 12px; border-radius: 12px; font-size: 15px; font-weight: 900;
     border: 2px solid var(--border); background: var(--card); color: var(--text); cursor: pointer;
@@ -67,28 +68,77 @@
   body.dark .tab-btn.active { color: #020617; }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-  @media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
-  .stu-list {
-    max-height: 360px; overflow-y: auto; border: 2px solid var(--border); border-radius: 12px;
-    background: var(--inp-bg); padding: 6px; margin-bottom: 12px;
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1.2fr 1.2fr; gap: 10px; }
+  @media (max-width: 680px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+  /* قائمة منسدلة متعددة الاختيار (Searchable Multi-Select Dropdown) */
+  .ms-wrap { position: relative; margin-bottom: 10px; }
+  .ms-control {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--inp-bg); border: 2px solid var(--primary); border-radius: 12px;
+    padding: 4px 10px; min-height: 48px; cursor: text;
   }
-  .stu-row {
+  .ms-control input {
+    border: none !important; margin: 0 !important; padding: 6px 4px !important;
+    background: transparent !important; flex: 1; font-size: 15.5px; font-weight: 800;
+  }
+  .ms-toggle-btn {
+    border: 1.5px solid var(--border); background: var(--card); color: var(--text);
+    border-radius: 8px; padding: 5px 10px; font-size: 13px; font-weight: 900; cursor: pointer; white-space: nowrap;
+  }
+  .ms-menu {
+    position: absolute; top: calc(100% + 4px); right: 0; left: 0; z-index: 90;
+    background: var(--card); border: 2.5px solid var(--primary); border-radius: 14px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35); overflow: hidden;
+  }
+  .ms-menu-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 8px 12px; border-bottom: 1.5px solid var(--border); background: var(--inp-bg);
+    font-size: 13px; font-weight: 900; color: var(--accent);
+  }
+  .ms-menu-list { max-height: 280px; overflow-y: auto; padding: 4px; }
+  .ms-opt {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 9px 12px; border-bottom: 1px solid var(--border); cursor: pointer; border-radius: 8px;
+    padding: 9px 11px; border-bottom: 1px solid var(--border); cursor: pointer; border-radius: 8px;
   }
-  .stu-row:last-child { border-bottom: none; }
-  .stu-row.picked { background: var(--warn-bg); }
-  .stu-row input[type="checkbox"] { width: 22px; height: 22px; margin: 0; accent-color: var(--primary2); cursor: pointer; flex-shrink: 0; }
-  .stu-name { font-size: 15px; font-weight: 900; flex: 1; }
-  .stu-cls { font-size: 12.5px; font-weight: 800; padding: 2px 8px; border-radius: 8px; border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
-  .pill-done { font-size: 12px; font-weight: 900; background: var(--ok-bg); color: var(--ok-tx); padding: 2px 7px; border-radius: 8px; white-space: nowrap; }
+  .ms-opt:last-child { border-bottom: none; }
+  .ms-opt:hover { background: rgba(56, 189, 248, 0.12); }
+  .ms-opt.picked { background: var(--warn-bg); }
+  .ms-opt input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--primary2); cursor: pointer; flex-shrink: 0; }
+  .ms-name { font-size: 15px; font-weight: 900; flex: 1; }
+  .stu-cls { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 8px; border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
+  .pill-done { font-size: 11.5px; font-weight: 900; background: var(--ok-bg); color: var(--ok-tx); padding: 2px 7px; border-radius: 8px; white-space: nowrap; }
+
+  /* شريط بطاقات الطلبة المحددين (Selected Chips) */
+  .chips-box {
+    display: flex; flex-wrap: wrap; gap: 7px; align-items: center;
+    padding: 8px 10px; border: 1.5px dashed var(--border); border-radius: 12px;
+    background: var(--inp-bg); margin-bottom: 12px; min-height: 44px;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--chip-bg); color: var(--chip-tx); border: 1.5px solid var(--primary);
+    border-radius: 20px; padding: 4px 11px; font-size: 13.5px; font-weight: 900;
+  }
+  .chip button {
+    border: none; background: transparent; color: inherit; font-weight: 900;
+    cursor: pointer; font-size: 15px; padding: 0 2px; line-height: 1;
+  }
+  .actions-row { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin-bottom: 12px; }
+  @media (max-width: 520px) { .actions-row { grid-template-columns: 1fr; } }
+
+  .opt-box {
+    border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 12px 2px 12px;
+    background: rgba(148,163,184,0.06); margin-top: 6px;
+  }
+  .opt-title { font-size: 13.5px; font-weight: 900; color: var(--muted); margin: 0 0 8px 0; }
   .tbl-wrap { overflow-x: auto; border: 2px solid var(--border); border-radius: 12px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: center; }
   th { background: var(--primary); color: #fff; padding: 9px 6px; font-weight: 900; white-space: nowrap; }
   body.dark th { color: #020617; }
   td { padding: 8px 6px; border-top: 1px solid var(--border); font-weight: 700; }
   .hidden { display: none !important; }
-  .footer { text-align: center; font-size: 12.5px; color: var(--muted); font-weight: 800; margin-top: 18px; }
+  .footer { text-align: center; font-size: 12.5px; color: var(--muted); font-weight: 800; margin-top: 16px; }
 </style>
 </head>
 <body class="dark">
@@ -123,8 +173,8 @@
 
     <div id="stepActivate" class="hidden">
       <div id="actWelcome" class="msg msg-warn"></div>
-      <label id="lblVerify">🎂 تاريخ الميلاد (YYYY-MM-DD):</label>
-      <input id="inVerify" type="text" placeholder="مثال: 1988-05-14" autocomplete="off">
+      <label id="lblVerify">🆔 أدخل رقمك الوطني الكامل (10 أرقام) لتأكيد الهوية:</label>
+      <input id="inVerify" type="tel" inputmode="numeric" placeholder="مثال: 9931018211" autocomplete="off">
       <label>🔐 أنشئ كلمة مرورك الخاصة (4 أرقام فقط — خاصة بك):</label>
       <input id="inNewPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="new-password">
       <label>🔁 تأكيد كلمة المرور (4 أرقام):</label>
@@ -145,107 +195,147 @@
   <!-- شاشة العمل بعد الدخول -->
   <div id="appSection" class="hidden">
     <div id="annBox" class="msg msg-warn hidden"></div>
-    <div class="card" style="padding:12px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+    <div class="card" style="padding:11px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
       <div>
         <div style="font-size:17px; font-weight:900; color:var(--primary);" id="staffHeader"></div>
         <div style="font-size:13px; color:var(--muted); font-weight:800;" id="staffPermsLine"></div>
       </div>
-      <div style="font-size:14px; font-weight:900; color:var(--accent);" id="dateLine"></div>
+      <div style="font-size:14.5px; font-weight:900; color:var(--accent);" dir="ltr" id="dateLine"></div>
     </div>
 
     <div id="actionBanner" class="msg hidden"></div>
 
     <div class="tabs" id="mainTabs"></div>
 
-    <!-- لوحة رصد التأخير الصباحي -->
+    <!-- لوحة رصد التأخير الصباحي (قائمة منسدلة سريعة متعددة الاختيار) -->
     <div id="panelTard" class="card hidden">
       <h3 style="margin:0 0 10px 0; color:var(--primary);">⏰ رصد التأخير الصباحي السريع</h3>
-      <div class="grid-3">
-        <div>
-          <label>الصف:</label>
-          <select id="tGrade" onchange="renderStudentList('tard')"></select>
-        </div>
-        <div>
-          <label>الشعبة:</label>
-          <select id="tSec" onchange="renderStudentList('tard')"></select>
-        </div>
-        <div>
-          <label>🔍 بحث سريع بالاسم:</label>
-          <input id="tSearch" type="text" placeholder="اكتب اسم الطالب..." oninput="renderStudentList('tard')">
-        </div>
-      </div>
-      <div class="grid-3">
-        <div>
-          <label>📅 التاريخ:</label>
-          <input id="tDate" type="date">
-        </div>
-        <div>
-          <label>🕒 ساعة الحضور:</label>
-          <input id="tTime" type="time">
-        </div>
-        <div>
-          <label>السبب (اختياري):</label>
-          <select id="tReason">
-            <option value="">-- بدون سبب محدد --</option>
-            <option value="تأخر في النوم">تأخر في النوم</option>
-            <option value="أزمة مواصلات">أزمة مواصلات</option>
-            <option value="ظرف عائلي">ظرف عائلي</option>
-            <option value="مراجعة صحية صباحية">مراجعة صحية صباحية</option>
-            <option value="الطقس والأحوال الجوية">الطقس والأحوال الجوية</option>
-          </select>
-        </div>
-      </div>
-      <label>ملاحظة (اختياري):</label>
-      <input id="tNotes" type="text" placeholder="أي ملاحظة إضافية...">
 
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <b style="font-size:14.5px;">اختر الطلبة المتأخرين (<span id="tSelCount">0</span> محدد):</b>
-        <button class="btn btn-sec btn-sm" onclick="clearPicked('tard')">🧹 تفريغ التحديد</button>
-      </div>
-      <div class="stu-list" id="tList"></div>
-      <button class="btn btn-ok btn-full" id="btnSubmitTard" onclick="submitTardiness()">💾 حفظ التأخير الصباحي للطلبة المحددين</button>
-    </div>
-
-    <!-- لوحة رصد الغياب المدرسي -->
-    <div id="panelAbs" class="card hidden">
-      <h3 style="margin:0 0 6px 0; color:var(--primary);">📋 رصد الغياب المدرسي اليومي</h3>
-      <p style="margin:0 0 10px 0; font-size:13px; color:var(--muted); font-weight:800;">
-        ℹ️ يُسجَّل تلقائياً في عمود <b>الغياب المدرسي</b> فقط ولا يُرفع لمنصة أجيال إلا بقرار الإدارة.
-      </p>
-      <div class="grid-3">
-        <div>
-          <label>الصف:</label>
-          <select id="aGrade" onchange="renderStudentList('abs')"></select>
-        </div>
-        <div>
-          <label>الشعبة:</label>
-          <select id="aSec" onchange="renderStudentList('abs')"></select>
-        </div>
-        <div>
-          <label>🔍 بحث سريع بالاسم:</label>
-          <input id="aSearch" type="text" placeholder="اكتب اسم الطالب..." oninput="renderStudentList('abs')">
-        </div>
-      </div>
       <div class="grid-2">
         <div>
-          <label>📅 تاريخ الغياب:</label>
-          <input id="aDate" type="date">
+          <label>الصف (اختياري للتصفية):</label>
+          <select id="tGrade" onchange="onGradeChange('tard')"></select>
         </div>
         <div>
-          <label>حالة العذر:</label>
-          <select id="aExcuse">
-            <option value="بدون عذر">بدون عذر ❌</option>
-            <option value="بعذر">بعذر ✔️</option>
-          </select>
+          <label>الشعبة (تتحدث تلقائياً حسب الصف):</label>
+          <select id="tSec" onchange="onSectionChange('tard')"></select>
         </div>
       </div>
 
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <b style="font-size:14.5px;">اختر الطلبة الغائبين (<span id="aSelCount">0</span> محدد):</b>
-        <button class="btn btn-sec btn-sm" onclick="clearPicked('abs')">🧹 تفريغ التحديد</button>
+      <label>👤 اختر الطلبة المتأخرين (قائمة منسدلة بحث مباشر + اختيار متعدد):</label>
+      <div class="ms-wrap" id="tMsWrap">
+        <div class="ms-control" onclick="openDropdown('tard')">
+          <input id="tSearch" type="text" placeholder="🔍 اكتب اسم الطالب أو اضغط هنا لفتح القائمة واختيار أكثر من طالب..."
+                 onfocus="openDropdown('tard')" oninput="openDropdown('tard'); renderDropdown('tard')" autocomplete="off">
+          <button type="button" class="ms-toggle-btn" onclick="event.stopPropagation(); toggleDropdown('tard')" id="tDropBtn">▼ القائمة</button>
+        </div>
+        <div class="ms-menu hidden" id="tMenu">
+          <div class="ms-menu-head">
+            <span id="tMenuStat">اختر طالباً أو أكثر (المحدد: 0)</span>
+            <button type="button" class="btn btn-sec btn-sm" style="padding:3px 9px; font-size:12px;" onclick="closeDropdown('tard')">✕ إغلاق القائمة</button>
+          </div>
+          <div class="ms-menu-list" id="tList"></div>
+        </div>
       </div>
-      <div class="stu-list" id="aList"></div>
-      <button class="btn btn-ok btn-full" id="btnSubmitAbs" onclick="submitAbsence()">💾 حفظ الغياب المدرسي للطلبة المحددين</button>
+
+      <div class="chips-box" id="tChips">
+        <span style="color:var(--muted); font-size:13.5px; font-weight:800;">لم يتم تحديد طلبة بعد — اخترهم من القائمة المنسدلة أعلاه.</span>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn btn-ok" id="btnSubmitTard" onclick="submitTardiness()">💾 حفظ التأخير الصباحي (<span id="tSelCount">0</span>)</button>
+        <button class="btn btn-sec" onclick="clearForm('tard')">❌ إلغاء وتفريغ</button>
+      </div>
+
+      <div class="opt-box">
+        <div class="opt-title">⚙️ تفاصيل إضافية (اختيارية — التاريخ وساعة الحضور تُعبّأ تلقائياً بصيغة النظام):</div>
+        <div class="grid-4">
+          <div>
+            <label>📅 التاريخ (تلقائي):</label>
+            <input id="tDate" type="text" dir="ltr" placeholder="YYYY-MM-DD" style="text-align:center;">
+          </div>
+          <div>
+            <label>🕒 ساعة الحضور (تلقائي 24س):</label>
+            <input id="tTime" type="text" dir="ltr" placeholder="HH:MM" style="text-align:center;" oninput="TIME_MANUAL=true;">
+          </div>
+          <div>
+            <label>السبب (اختياري):</label>
+            <select id="tReason">
+              <option value="">-- بدون سبب محدد --</option>
+              <option value="تأخر في النوم">تأخر في النوم</option>
+              <option value="أزمة مواصلات">أزمة مواصلات</option>
+              <option value="ظرف عائلي">ظرف عائلي</option>
+              <option value="مراجعة صحية صباحية">مراجعة صحية صباحية</option>
+              <option value="الطقس والأحوال الجوية">الطقس والأحوال الجوية</option>
+            </select>
+          </div>
+          <div>
+            <label>ملاحظة (اختياري):</label>
+            <input id="tNotes" type="text" placeholder="اختياري...">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- لوحة رصد الغياب المدرسي (قائمة منسدلة سريعة متعددة الاختيار) -->
+    <div id="panelAbs" class="card hidden">
+      <h3 style="margin:0 0 4px 0; color:var(--primary);">📋 رصد الغياب المدرسي اليومي</h3>
+      <p style="margin:0 0 10px 0; font-size:13px; color:var(--muted); font-weight:800;">
+        ℹ️ يُسجَّل في عمود <b>الغياب المدرسي</b> فقط ولا يُرفع لمنصة أجيال إلا بقرار الإدارة.
+      </p>
+
+      <div class="grid-2">
+        <div>
+          <label>الصف (اختياري للتصفية):</label>
+          <select id="aGrade" onchange="onGradeChange('abs')"></select>
+        </div>
+        <div>
+          <label>الشعبة (تتحدث تلقائياً حسب الصف):</label>
+          <select id="aSec" onchange="onSectionChange('abs')"></select>
+        </div>
+      </div>
+
+      <label>👤 اختر الطلبة الغائبين (قائمة منسدلة بحث مباشر + اختيار متعدد):</label>
+      <div class="ms-wrap" id="aMsWrap">
+        <div class="ms-control" onclick="openDropdown('abs')">
+          <input id="aSearch" type="text" placeholder="🔍 اكتب اسم الطالب أو اضغط هنا لفتح القائمة واختيار أكثر من طالب..."
+                 onfocus="openDropdown('abs')" oninput="openDropdown('abs'); renderDropdown('abs')" autocomplete="off">
+          <button type="button" class="ms-toggle-btn" onclick="event.stopPropagation(); toggleDropdown('abs')" id="aDropBtn">▼ القائمة</button>
+        </div>
+        <div class="ms-menu hidden" id="aMenu">
+          <div class="ms-menu-head">
+            <span id="aMenuStat">اختر طالباً أو أكثر (المحدد: 0)</span>
+            <button type="button" class="btn btn-sec btn-sm" style="padding:3px 9px; font-size:12px;" onclick="closeDropdown('abs')">✕ إغلاق القائمة</button>
+          </div>
+          <div class="ms-menu-list" id="aList"></div>
+        </div>
+      </div>
+
+      <div class="chips-box" id="aChips">
+        <span style="color:var(--muted); font-size:13.5px; font-weight:800;">لم يتم تحديد طلبة بعد — اخترهم من القائمة المنسدلة أعلاه.</span>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn btn-ok" id="btnSubmitAbs" onclick="submitAbsence()">💾 حفظ الغياب المدرسي (<span id="aSelCount">0</span>)</button>
+        <button class="btn btn-sec" onclick="clearForm('abs')">❌ إلغاء وتفريغ</button>
+      </div>
+
+      <div class="opt-box">
+        <div class="opt-title">⚙️ تفاصيل إضافية (اختيارية — التاريخ مُعبّأ تلقائياً بصيغة النظام):</div>
+        <div class="grid-2">
+          <div>
+            <label>📅 تاريخ الغياب (تلقائي):</label>
+            <input id="aDate" type="text" dir="ltr" placeholder="YYYY-MM-DD" style="text-align:center;">
+          </div>
+          <div>
+            <label>حالة العذر:</label>
+            <select id="aExcuse">
+              <option value="بدون عذر">بدون عذر ❌</option>
+              <option value="بعذر">بعذر ✔️</option>
+            </select>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- سجل إدخالات اليوم -->
@@ -274,6 +364,8 @@ const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 
 let SESS = { ident: "", pin: "", data: null, activeTab: "" };
 let PICKED = { tard: new Set(), abs: new Set() };
+let STU_BY_ID = {};
+let TIME_MANUAL = false;
 
 function toEnDigits(s) {
   return String(s || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
@@ -283,6 +375,16 @@ function esc(s) {
 }
 function normAr(s) {
   return toEnDigits(s).trim().toLowerCase().replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/[ىئ]/g,"ي").replace(/\s+/g," ");
+}
+function getJordanNow() {
+  const now = new Date();
+  const jor = new Date(now.getTime() + (3 * 60 + now.getTimezoneOffset()) * 60000);
+  const y = jor.getFullYear();
+  const m = String(jor.getMonth() + 1).padStart(2, "0");
+  const d = String(jor.getDate()).padStart(2, "0");
+  const hh = String(jor.getHours()).padStart(2, "0");
+  const mm = String(jor.getMinutes()).padStart(2, "0");
+  return { date: `${y}-${m}-${d}`, time: `${hh}:${mm}` };
 }
 function toggleTheme() {
   document.body.classList.toggle("dark");
@@ -332,19 +434,13 @@ async function checkAccount() {
       inp.value = "";
       if (r.verify_mode === "national_id") {
         lbl.textContent = "🆔 أدخل رقمك الوطني الكامل (10 أرقام) لتأكيد الهوية:";
-        inp.type = "tel";
-        inp.setAttribute("inputmode", "numeric");
-        inp.placeholder = "مثال: 9931018211";
+        inp.type = "tel"; inp.setAttribute("inputmode", "numeric"); inp.placeholder = "مثال: 9931018211";
       } else if (r.verify_mode === "ministry_id") {
         lbl.textContent = "🏛️ أدخل رقمك الوزاري لتأكيد الهوية:";
-        inp.type = "tel";
-        inp.setAttribute("inputmode", "numeric");
-        inp.placeholder = "مثال: 196111";
+        inp.type = "tel"; inp.setAttribute("inputmode", "numeric"); inp.placeholder = "مثال: 196111";
       } else {
         lbl.textContent = "🎂 أدخل تاريخ ميلادك لتأكيد الهوية (للمعلم غير المثبّت):";
-        inp.type = "text";
-        inp.removeAttribute("inputmode");
-        inp.placeholder = "مثال: 1993-08-17 أو 17/08/1993";
+        inp.type = "text"; inp.removeAttribute("inputmode"); inp.placeholder = "مثال: 1993-08-17 أو 17/08/1993";
       }
       showEl("stepActivate");
     } else {
@@ -394,25 +490,69 @@ async function loginWithPin() {
 function logout() {
   SESS = { ident: "", pin: "", data: null, activeTab: "" };
   PICKED = { tard: new Set(), abs: new Set() };
+  TIME_MANUAL = false;
   hideEl("appSection"); hideEl("btnLogout");
   showEl("authSection"); resetAuthStep();
   document.getElementById("inPin").value = "";
 }
 
-function populateFilters() {
+function populateGradesAndSections(kind) {
+  const px = kind === "tard" ? "t" : "a";
   const stus = (SESS.data && SESS.data.students) || [];
   const grades = [...new Set(stus.map(s => s.grade).filter(Boolean))].sort();
-  const secs = [...new Set(stus.map(s => s.section).filter(Boolean))].sort();
-  ["t", "a"].forEach(px => {
-    const gEl = document.getElementById(px + "Grade");
-    const sEl = document.getElementById(px + "Sec");
-    gEl.innerHTML = `<option value="">جميع الصفوف</option>` + grades.map(g => `<option value="${esc(g)}">الصف ${esc(g)}</option>`).join("");
-    sEl.innerHTML = `<option value="">جميع الشعب</option>` + secs.map(s => `<option value="${esc(s)}">شعبة ${esc(s)}</option>`).join("");
-  });
+  const gEl = document.getElementById(px + "Grade");
+  const curG = gEl.value;
+  gEl.innerHTML = `<option value="">جميع الصفوف</option>` + grades.map(g => `<option value="${esc(g)}">الصف ${esc(g)}</option>`).join("");
+  if (curG && grades.includes(curG)) gEl.value = curG;
+  updateSectionsForGrade(kind);
+}
+
+function updateSectionsForGrade(kind) {
+  const px = kind === "tard" ? "t" : "a";
+  const stus = (SESS.data && SESS.data.students) || [];
+  const gVal = document.getElementById(px + "Grade").value;
+  const sEl = document.getElementById(px + "Sec");
+  const prevS = sEl.value;
+  const pool = gVal ? stus.filter(s => s.grade === gVal) : stus;
+  const secs = [...new Set(pool.map(s => s.section).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ar"));
+  sEl.innerHTML = `<option value="">جميع الشعب</option>` + secs.map(s => `<option value="${esc(s)}">شعبة ${esc(s)}</option>`).join("");
+  if (prevS && secs.includes(prevS)) sEl.value = prevS;
+}
+
+function onGradeChange(kind) {
+  updateSectionsForGrade(kind);
+  renderDropdown(kind);
+}
+
+function onSectionChange(kind) {
+  openDropdown(kind);
+  renderDropdown(kind);
+}
+
+function openDropdown(kind) {
+  const px = kind === "tard" ? "t" : "a";
+  showEl(px + "Menu");
+  document.getElementById(px + "DropBtn").textContent = "▲ إخفاء";
+  renderDropdown(kind);
+}
+
+function closeDropdown(kind) {
+  const px = kind === "tard" ? "t" : "a";
+  hideEl(px + "Menu");
+  document.getElementById(px + "DropBtn").textContent = "▼ القائمة";
+}
+
+function toggleDropdown(kind) {
+  const px = kind === "tard" ? "t" : "a";
+  if (document.getElementById(px + "Menu").classList.contains("hidden")) openDropdown(kind);
+  else closeDropdown(kind);
 }
 
 function enterApp(payload) {
   SESS.data = payload;
+  STU_BY_ID = {};
+  (payload.students || []).forEach(s => { STU_BY_ID[Number(s.id)] = s; });
+
   hideEl("authSection"); showEl("appSection"); showEl("btnLogout");
   if (payload.announcement) { showMsg("annBox", "📢 " + payload.announcement, "warn"); } else { hideEl("annBox"); }
 
@@ -422,13 +562,17 @@ function enterApp(payload) {
   if (stf.allow_tardiness) permsTxt.push("⏰ التأخير الصباحي");
   if (stf.allow_school_absence) permsTxt.push("📋 الغياب المدرسي");
   document.getElementById("staffPermsLine").textContent = "الصلاحيات المفعّلة لك: " + (permsTxt.join("  •  ") || "—");
-  document.getElementById("dateLine").textContent = "📅 " + (payload.today || "") + " | 🕒 " + (payload.now_time || "");
 
-  document.getElementById("tDate").value = payload.today || "";
-  document.getElementById("tTime").value = payload.now_time || "07:50";
-  document.getElementById("aDate").value = payload.today || "";
+  const jNow = getJordanNow();
+  const tdStr = payload.today || jNow.date;
+  const tmStr = payload.now_time || jNow.time;
+  document.getElementById("dateLine").textContent = `📅 ${tdStr}  |  🕒 ${tmStr}`;
+  document.getElementById("tDate").value = tdStr;
+  if (!TIME_MANUAL) document.getElementById("tTime").value = tmStr;
+  document.getElementById("aDate").value = tdStr;
 
-  populateFilters();
+  populateGradesAndSections("tard");
+  populateGradesAndSections("abs");
 
   const tabsEl = document.getElementById("mainTabs");
   const tabs = [];
@@ -439,31 +583,64 @@ function enterApp(payload) {
 
   if (!SESS.activeTab || !tabs.some(x => x[0] === SESS.activeTab)) SESS.activeTab = tabs[0][0];
   switchTab(SESS.activeTab);
+  renderChips("tard");
+  renderChips("abs");
   renderLogs();
 }
 
 function switchTab(k) {
   SESS.activeTab = k;
+  closeDropdown("tard");
+  closeDropdown("abs");
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   const ab = document.getElementById("tab_" + k);
   if (ab) ab.classList.add("active");
   hideEl("panelTard"); hideEl("panelAbs"); hideEl("panelLog");
-  if (k === "tard") { showEl("panelTard"); renderStudentList("tard"); }
-  if (k === "abs") { showEl("panelAbs"); renderStudentList("abs"); }
+  if (k === "tard") { showEl("panelTard"); renderChips("tard"); }
+  if (k === "abs") { showEl("panelAbs"); renderChips("abs"); }
   if (k === "log") { showEl("panelLog"); renderLogs(); }
 }
 
-function clearPicked(kind) {
+function clearForm(kind) {
+  const px = kind === "tard" ? "t" : "a";
   PICKED[kind].clear();
-  renderStudentList(kind);
+  document.getElementById(px + "Search").value = "";
+  if (kind === "tard") {
+    document.getElementById("tReason").value = "";
+    document.getElementById("tNotes").value = "";
+    TIME_MANUAL = false;
+    document.getElementById("tTime").value = getJordanNow().time;
+  } else {
+    document.getElementById("aExcuse").value = "بدون عذر";
+  }
+  closeDropdown(kind);
+  renderChips(kind);
+  hideEl("actionBanner");
 }
 
 function toggleStuPick(kind, id) {
   if (PICKED[kind].has(id)) PICKED[kind].delete(id); else PICKED[kind].add(id);
-  renderStudentList(kind);
+  renderDropdown(kind);
+  renderChips(kind);
 }
 
-function renderStudentList(kind) {
+function renderChips(kind) {
+  const px = kind === "tard" ? "t" : "a";
+  const ids = Array.from(PICKED[kind]);
+  document.getElementById(px + "SelCount").textContent = ids.length;
+  const box = document.getElementById(px + "Chips");
+  if (!ids.length) {
+    box.innerHTML = `<span style="color:var(--muted); font-size:13.5px; font-weight:800;">لم يتم تحديد طلبة بعد — اخترهم من القائمة المنسدلة أعلاه.</span>`;
+    return;
+  }
+  box.innerHTML = ids.map(id => {
+    const st = STU_BY_ID[id] || { name: "#" + id, grade: "", section: "" };
+    const cls = (st.grade && st.section) ? ` (${st.grade}/${st.section})` : "";
+    return `<span class="chip">${esc(st.name)}${esc(cls)} <button type="button" title="إزالة" onclick="toggleStuPick('${kind}', ${id})">✕</button></span>`;
+  }).join("");
+}
+
+function renderDropdown(kind) {
   const px = kind === "tard" ? "t" : "a";
   const g = document.getElementById(px + "Grade").value;
   const s = document.getElementById(px + "Sec").value;
@@ -476,23 +653,28 @@ function renderStudentList(kind) {
     return true;
   });
 
-  document.getElementById(px + "SelCount").textContent = PICKED[kind].size;
+  document.getElementById(px + "MenuStat").textContent = `النتائج: ${stus.length}  |  المحدد: ${PICKED[kind].size}`;
   const box = document.getElementById(px + "List");
   if (!stus.length) {
-    box.innerHTML = `<div style="padding:18px; text-align:center; color:var(--muted); font-weight:800;">لا يوجد طلبة مطابقون للتصفية.</div>`;
+    box.innerHTML = `<div style="padding:16px; text-align:center; color:var(--muted); font-weight:800;">لا يوجد طلبة مطابقون للبحث.</div>`;
     return;
   }
-  box.innerHTML = stus.map(st => {
+  const shown = stus.slice(0, 120);
+  let html = shown.map(st => {
     const idn = Number(st.id);
     const isPk = PICKED[kind].has(idn);
     const doneTag = alreadyIds.has(idn) ? `<span class="pill-done">✔️ مسجّل اليوم</span>` : "";
-    return `<div class="stu-row ${isPk ? 'picked' : ''}" onclick="toggleStuPick('${kind}', ${idn})">
+    return `<div class="ms-opt ${isPk ? 'picked' : ''}" onclick="toggleStuPick('${kind}', ${idn})">
       <input type="checkbox" ${isPk ? 'checked' : ''} onclick="event.stopPropagation(); toggleStuPick('${kind}', ${idn});">
-      <div class="stu-name">${esc(st.name)}</div>
+      <div class="ms-name">${esc(st.name)}</div>
       ${doneTag}
       <span class="stu-cls">${esc(st.grade)} / ${esc(st.section)}</span>
     </div>`;
   }).join("");
+  if (stus.length > 120) {
+    html += `<div style="padding:8px; text-align:center; font-size:12.5px; color:var(--muted); font-weight:800;">اكتب جزءاً من الاسم أو اختر الشعبة لتضييق النتائج (${stus.length} طالب)</div>`;
+  }
+  box.innerHTML = html;
 }
 
 function renderLogs() {
@@ -535,20 +717,22 @@ async function refreshSession() {
 
 async function submitTardiness() {
   const ids = Array.from(PICKED.tard);
-  if (!ids.length) { showMsg("actionBanner", "⚠️ يرجى تحديد طالب واحد على الأقل أولاً.", "warn"); return; }
+  if (!ids.length) { showMsg("actionBanner", "⚠️ يرجى اختيار طالب واحد على الأقل من القائمة المنسدلة أولاً.", "warn"); return; }
   const btn = document.getElementById("btnSubmitTard");
   btn.disabled = true;
+  closeDropdown("tard");
+  const jNow = getJordanNow();
+  const dtVal = toEnDigits(document.getElementById("tDate").value).trim() || jNow.date;
+  const tmVal = TIME_MANUAL ? (toEnDigits(document.getElementById("tTime").value).trim() || jNow.time) : jNow.time;
   try {
     const r = await callRpc("attendance_portal_submit_tardiness", {
       p_identifier: SESS.ident, p_pin: SESS.pin, p_student_ids: ids,
-      p_date: document.getElementById("tDate").value,
-      p_time: document.getElementById("tTime").value,
+      p_date: dtVal, p_time: tmVal,
       p_reason: document.getElementById("tReason").value,
       p_notes: document.getElementById("tNotes").value
     });
     if (!r.ok) { showMsg("actionBanner", r.message || "تعذر الحفظ.", "err"); return; }
-    PICKED.tard.clear();
-    document.getElementById("tNotes").value = "";
+    clearForm("tard");
     enterApp(r);
     showMsg("actionBanner", r.action_message || "✅ تم الحفظ بنجاح.", "ok");
   } catch (e) { showMsg("actionBanner", "❌ " + e.message, "err"); }
@@ -557,17 +741,18 @@ async function submitTardiness() {
 
 async function submitAbsence() {
   const ids = Array.from(PICKED.abs);
-  if (!ids.length) { showMsg("actionBanner", "⚠️ يرجى تحديد طالب واحد على الأقل أولاً.", "warn"); return; }
+  if (!ids.length) { showMsg("actionBanner", "⚠️ يرجى اختيار طالب واحد على الأقل من القائمة المنسدلة أولاً.", "warn"); return; }
   const btn = document.getElementById("btnSubmitAbs");
   btn.disabled = true;
+  closeDropdown("abs");
+  const dtVal = toEnDigits(document.getElementById("aDate").value).trim() || getJordanNow().date;
   try {
     const r = await callRpc("attendance_portal_submit_absence", {
       p_identifier: SESS.ident, p_pin: SESS.pin, p_student_ids: ids,
-      p_date: document.getElementById("aDate").value,
-      p_excuse: document.getElementById("aExcuse").value
+      p_date: dtVal, p_excuse: document.getElementById("aExcuse").value
     });
     if (!r.ok) { showMsg("actionBanner", r.message || "تعذر الحفظ.", "err"); return; }
-    PICKED.abs.clear();
+    clearForm("abs");
     enterApp(r);
     showMsg("actionBanner", r.action_message || "✅ تم الحفظ بنجاح.", "ok");
   } catch (e) { showMsg("actionBanner", "❌ " + e.message, "err"); }
@@ -586,6 +771,10 @@ async function undoEntry(kind, recId) {
   } catch (e) { showMsg("actionBanner", "❌ " + e.message, "err"); }
 }
 
+document.addEventListener("click", function(e) {
+  if (!e.target.closest("#tMsWrap")) closeDropdown("tard");
+  if (!e.target.closest("#aMsWrap")) closeDropdown("abs");
+});
 document.getElementById("inIdent").addEventListener("keydown", e => { if (e.key === "Enter") checkAccount(); });
 document.getElementById("inPin").addEventListener("keydown", e => { if (e.key === "Enter") loginWithPin(); });
 </script>
