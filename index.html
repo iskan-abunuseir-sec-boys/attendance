@@ -310,6 +310,9 @@ async function callRpc(fnName, payload) {
 
 function resetAuthStep() {
   hideEl("stepActivate"); hideEl("stepPin"); hideEl("authMsg"); showEl("stepId");
+  document.getElementById("inVerify").value = "";
+  document.getElementById("inNewPin").value = "";
+  document.getElementById("inNewPin2").value = "";
 }
 
 async function checkAccount() {
@@ -326,12 +329,22 @@ async function checkAccount() {
       document.getElementById("actWelcome").textContent = r.message;
       const lbl = document.getElementById("lblVerify");
       const inp = document.getElementById("inVerify");
-      if (r.verify_mode === "birth_date") {
-        lbl.textContent = "🎂 تاريخ الميلاد (مثال: 1988-05-14) أو آخر 4 أرقام من الرقم الوطني:";
-        inp.placeholder = "YYYY-MM-DD أو آخر 4 أرقام من الوطني";
+      inp.value = "";
+      if (r.verify_mode === "national_id") {
+        lbl.textContent = "🆔 أدخل رقمك الوطني الكامل (10 أرقام) لتأكيد الهوية:";
+        inp.type = "tel";
+        inp.setAttribute("inputmode", "numeric");
+        inp.placeholder = "مثال: 9931018211";
+      } else if (r.verify_mode === "ministry_id") {
+        lbl.textContent = "🏛️ أدخل رقمك الوزاري لتأكيد الهوية:";
+        inp.type = "tel";
+        inp.setAttribute("inputmode", "numeric");
+        inp.placeholder = "مثال: 196111";
       } else {
-        lbl.textContent = "🆔 أدخل آخر 4 أرقام من رقمك الوطني للتحقق:";
-        inp.placeholder = "آخر 4 أرقام من الرقم الوطني";
+        lbl.textContent = "🎂 أدخل تاريخ ميلادك لتأكيد الهوية (للمعلم غير المثبّت):";
+        inp.type = "text";
+        inp.removeAttribute("inputmode");
+        inp.placeholder = "مثال: 1993-08-17 أو 17/08/1993";
       }
       showEl("stepActivate");
     } else {
