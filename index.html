@@ -242,12 +242,19 @@
         <span style="color:var(--muted); font-size:13.5px; font-weight:800;">لم يتم تحديد طلبة بعد — اخترهم من القائمة المنسدلة أعلاه.</span>
       </div>
 
-      <div class="actions-row">
-        <button class="btn btn-ok" id="btnSubmitTard" onclick="submitTardiness()">💾 حفظ التأخير الصباحي (<span id="tSelCount">0</span>)</button>
-        <button class="btn btn-sec" onclick="clearForm('tard')">❌ إلغاء وتفريغ</button>
+            <div id="tAiBar" class="hidden" style="display:flex; gap:8px; flex-wrap:wrap; margin:8px 0;">
+        <button type="button" class="btn btn-sm hidden" id="btnTAiCam" onclick="document.getElementById('tCamFile').click()" style="background:#7c3aed; color:#fff;">📷 تصوير كشف التأخير (AI)</button>
+        <input id="tCamFile" type="file" accept="image/*" capture="environment" class="hidden" onchange="runPortalAiCamera('tard', this)">
+        <button type="button" class="btn btn-sm hidden" id="btnTAiVoice" onclick="runPortalVoice('tard')" style="background:#0f766e; color:#fff;">🎤 إملاء صوتي بالأسماء</button>
+      </div>
+      <div id="tInlineMsg" class="msg hidden" style="margin:8px 0;"></div>
+      <div class="actions-row" style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-ok" id="btnSubmitTard" onclick="submitTardiness()">💾 حفظ التأخير الصباحي (<span id="tSelCount">0</span>)</button>
+        <button type="button" class="btn btn-sec" id="btnCancelTard" onclick="clearForm('tard')">❌ إلغاء وتفريغ</button>
+        <button type="button" class="btn" id="btnPrintTard" onclick="printDailyReport('tard')" style="background:#1e3a8a; color:#fff;">🖨️ طباعة كشف اليوم</button>
       </div>
 
-      <div class="opt-box">
+      <div class="opt-box" id="tOptBox">
         <div class="opt-title">⚙️ تفاصيل إضافية (اختيارية — التاريخ وساعة الحضور تُعبّأ تلقائياً بصيغة النظام):</div>
         <div class="grid-4">
           <div>
@@ -315,12 +322,19 @@
         <span style="color:var(--muted); font-size:13.5px; font-weight:800;">لم يتم تحديد طلبة بعد — اخترهم من القائمة المنسدلة أعلاه.</span>
       </div>
 
-      <div class="actions-row">
-        <button class="btn btn-ok" id="btnSubmitAbs" onclick="submitAbsence()">💾 حفظ الغياب المدرسي (<span id="aSelCount">0</span>)</button>
-        <button class="btn btn-sec" onclick="clearForm('abs')">❌ إلغاء وتفريغ</button>
+            <div id="aAiBar" class="hidden" style="display:flex; gap:8px; flex-wrap:wrap; margin:8px 0;">
+        <button type="button" class="btn btn-sm hidden" id="btnAAiCam" onclick="document.getElementById('aCamFile').click()" style="background:#7c3aed; color:#fff;">📷 تصوير كشف الغياب (AI)</button>
+        <input id="aCamFile" type="file" accept="image/*" capture="environment" class="hidden" onchange="runPortalAiCamera('abs', this)">
+        <button type="button" class="btn btn-sm hidden" id="btnAAiVoice" onclick="runPortalVoice('abs')" style="background:#0f766e; color:#fff;">🎤 إملاء صوتي بالأسماء</button>
+      </div>
+      <div id="aInlineMsg" class="msg hidden" style="margin:8px 0;"></div>
+      <div class="actions-row" style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-ok" id="btnSubmitAbs" onclick="submitAbsence()">💾 حفظ الغياب المدرسي (<span id="aSelCount">0</span>)</button>
+        <button type="button" class="btn btn-sec" id="btnCancelAbs" onclick="clearForm('abs')">❌ إلغاء وتفريغ</button>
+        <button type="button" class="btn" id="btnPrintAbs" onclick="printDailyReport('abs')" style="background:#1e3a8a; color:#fff;">🖨️ طباعة كشف الغياب</button>
       </div>
 
-      <div class="opt-box">
+      <div class="opt-box" id="aOptBox">
         <div class="opt-title">⚙️ تفاصيل إضافية (اختيارية — التاريخ مُعبّأ تلقائياً بصيغة النظام):</div>
         <div class="grid-2">
           <div>
@@ -342,7 +356,7 @@
     <div id="panelLog" class="card hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
         <h3 style="margin:0; color:var(--primary);">📊 سجل اليوم (مباشر من السحابة)</h3>
-        <button class="btn btn-sec btn-sm" onclick="refreshSession()">🔄 تحديث السجل</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;"><button type="button" class="btn btn-sm" onclick="printDailyReport('all')" style="background:#1e3a8a; color:#fff;">🖨️ طباعة سجل اليوم</button><button type="button" class="btn btn-sec btn-sm" onclick="refreshSession()">🔄 تحديث السجل</button></div>
       </div>
       <div id="logTardWrap" class="hidden" style="margin-bottom:14px;">
         <h4 style="margin:0 0 6px 0; color:var(--accent);">⏰ المتأخرون صباحياً اليوم (<span id="logTardCnt">0</span>)</h4>
@@ -355,7 +369,7 @@
     </div>
   </div>
 
-  <div class="footer">EduFlow — بوابة التأخير والغياب المدرسي الرسمية | مدرسة إسكان أبو نصير الثانوية للبنين</div>
+  <div class="footer" style="line-height:1.85; padding:14px 10px;"><div><b>EduFlow | Integrated School ERP System</b></div><div>برمجة وإشراف: الدكتور عمّار القواقنة | Programmed &amp; Supervised by: Dr. Ammar Al-Qwaqneh</div><div dir="ltr">© 2026 Copyright. All Rights Reserved</div></div>
 </div>
 
 <script>
@@ -574,11 +588,31 @@ function enterApp(payload) {
   populateGradesAndSections("tard");
   populateGradesAndSections("abs");
 
+  const ui = (payload.ui_controls) || {};
+  const setVis = (id, show) => { const el = document.getElementById(id); if (el) { if (show) el.classList.remove("hidden"); else el.classList.add("hidden"); } };
+  setVis("btnTheme", ui.allow_theme_toggle !== false);
+  setVis("btnPrintTard", ui.allow_print_button !== false);
+  setVis("btnPrintAbs", ui.allow_print_button !== false);
+  setVis("btnCancelTard", ui.allow_cancel_clear_button !== false);
+  setVis("btnCancelAbs", ui.allow_cancel_clear_button !== false);
+  const dtEditable = (ui.allow_date_time_edit !== false);
+  ["tDate", "tTime", "aDate"].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = !dtEditable; });
+  setVis("tOptBox", (ui.allow_reason_notes_fields !== false) || dtEditable);
+  setVis("aOptBox", (ui.allow_reason_notes_fields !== false) || dtEditable);
+  const showCam = Boolean(ui.allow_ai_camera_scan && stf.allow_ai_camera_scan);
+  const showVoice = Boolean(ui.allow_ai_voice_input !== false);
+  setVis("tAiBar", showCam || showVoice);
+  setVis("aAiBar", showCam || showVoice);
+  setVis("btnTAiCam", showCam);
+  setVis("btnAAiCam", showCam);
+  setVis("btnTAiVoice", showVoice);
+  setVis("btnAAiVoice", showVoice);
+
   const tabsEl = document.getElementById("mainTabs");
   const tabs = [];
   if (stf.allow_tardiness) tabs.push(["tard", "⏰ رصد التأخير الصباحي"]);
   if (stf.allow_school_absence) tabs.push(["abs", "📋 رصد الغياب المدرسي"]);
-  tabs.push(["log", "📊 سجل اليوم"]);
+  if (ui.allow_daily_log_tab !== false) tabs.push(["log", "📊 سجل اليوم"]);
   tabsEl.innerHTML = tabs.map(([k, lbl]) => `<button class="tab-btn" id="tab_${k}" onclick="switchTab('${k}')">${lbl}</button>`).join("");
 
   if (!SESS.activeTab || !tabs.some(x => x[0] === SESS.activeTab)) SESS.activeTab = tabs[0][0];
@@ -616,6 +650,8 @@ function clearForm(kind) {
   closeDropdown(kind);
   renderChips(kind);
   hideEl("actionBanner");
+  const inl = document.getElementById(kind === "tard" ? "tInlineMsg" : "aInlineMsg");
+  if (inl) inl.classList.add("hidden");
 }
 
 function toggleStuPick(kind, id) {
@@ -715,11 +751,19 @@ async function refreshSession() {
   } catch (e) { showMsg("actionBanner", "❌ " + e.message, "err"); }
 }
 
+function notifyBoth(inlineId, txt, type="warn") {
+  showMsg("actionBanner", txt, type);
+  const inl = document.getElementById(inlineId);
+  if (inl) { showMsg(inlineId, txt, type); inl.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+}
+
 async function submitTardiness() {
-  const ids = Array.from(PICKED.tard);
-  if (!ids.length) { showMsg("actionBanner", "⚠️ يرجى اختيار طالب واحد على الأقل من القائمة المنسدلة أولاً.", "warn"); return; }
+  const ids = Array.from(PICKED.tard).map(x => Number(x)).filter(x => Number.isFinite(x) && x > 0);
+  if (!ids.length) { notifyBoth("tInlineMsg", "⚠️ يرجى اختيار طالب واحد على الأقل من القائمة المنسدلة أولاً.", "warn"); return; }
   const btn = document.getElementById("btnSubmitTard");
+  const origHtml = btn.innerHTML;
   btn.disabled = true;
+  btn.textContent = "⏳ جاري الحفظ في السحابة...";
   closeDropdown("tard");
   const jNow = getJordanNow();
   const dtVal = toEnDigits(document.getElementById("tDate").value).trim() || jNow.date;
@@ -728,35 +772,63 @@ async function submitTardiness() {
     const r = await callRpc("attendance_portal_submit_tardiness", {
       p_identifier: SESS.ident, p_pin: SESS.pin, p_student_ids: ids,
       p_date: dtVal, p_time: tmVal,
-      p_reason: document.getElementById("tReason").value,
-      p_notes: document.getElementById("tNotes").value
+      p_reason: document.getElementById("tReason").value || "",
+      p_notes: document.getElementById("tNotes").value || ""
     });
-    if (!r.ok) { showMsg("actionBanner", r.message || "تعذر الحفظ.", "err"); return; }
+    if (!r || !r.ok) { notifyBoth("tInlineMsg", (r && r.message) ? r.message : "❌ تعذر حفظ التأخير الصباحي.", "err"); return; }
     clearForm("tard");
     enterApp(r);
-    showMsg("actionBanner", r.action_message || "✅ تم الحفظ بنجاح.", "ok");
-  } catch (e) { showMsg("actionBanner", "❌ " + e.message, "err"); }
-  finally { btn.disabled = false; }
+    notifyBoth("tInlineMsg", r.action_message || "✅ تم حفظ التأخير الصباحي بنجاح.", "ok");
+  } catch (e) {
+    notifyBoth("tInlineMsg", "❌ تعذر الحفظ: " + (e && e.message ? e.message : String(e)), "err");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '💾 حفظ التأخير الصباحي (<span id="tSelCount">' + PICKED.tard.size + '</span>)';
+  }
 }
 
 async function submitAbsence() {
-  const ids = Array.from(PICKED.abs);
-  if (!ids.length) { showMsg("actionBanner", "⚠️ يرجى اختيار طالب واحد على الأقل من القائمة المنسدلة أولاً.", "warn"); return; }
+  const ids = Array.from(PICKED.abs).map(x => Number(x)).filter(x => Number.isFinite(x) && x > 0);
+  if (!ids.length) { notifyBoth("aInlineMsg", "⚠️ يرجى اختيار طالب واحد على الأقل من القائمة المنسدلة أولاً.", "warn"); return; }
   const btn = document.getElementById("btnSubmitAbs");
   btn.disabled = true;
+  btn.textContent = "⏳ جاري الحفظ في السحابة...";
   closeDropdown("abs");
   const dtVal = toEnDigits(document.getElementById("aDate").value).trim() || getJordanNow().date;
   try {
     const r = await callRpc("attendance_portal_submit_absence", {
       p_identifier: SESS.ident, p_pin: SESS.pin, p_student_ids: ids,
-      p_date: dtVal, p_excuse: document.getElementById("aExcuse").value
+      p_date: dtVal, p_excuse: document.getElementById("aExcuse").value || "بدون عذر"
     });
-    if (!r.ok) { showMsg("actionBanner", r.message || "تعذر الحفظ.", "err"); return; }
+    if (!r || !r.ok) { notifyBoth("aInlineMsg", (r && r.message) ? r.message : "❌ تعذر حفظ الغياب المدرسي.", "err"); return; }
     clearForm("abs");
     enterApp(r);
-    showMsg("actionBanner", r.action_message || "✅ تم الحفظ بنجاح.", "ok");
-  } catch (e) { showMsg("actionBanner", "❌ " + e.message, "err"); }
-  finally { btn.disabled = false; }
+    notifyBoth("aInlineMsg", r.action_message || "✅ تم حفظ الغياب المدرسي بنجاح.", "ok");
+  } catch (e) {
+    notifyBoth("aInlineMsg", "❌ تعذر الحفظ: " + (e && e.message ? e.message : String(e)), "err");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '💾 حفظ الغياب المدرسي (<span id="aSelCount">' + PICKED.abs.size + '</span>)';
+  }
+}
+
+function printDailyReport(kind) {
+  const td = (SESS.data && SESS.data.today_tardiness) || [];
+  const ab = (SESS.data && SESS.data.today_absences) || [];
+  const dtNow = (SESS.data && SESS.data.today) || getJordanNow().date;
+  let sectionsHtml = "";
+  if (kind === "tard" || kind === "all") {
+    const rowsT = td.length ? td.map((r, i) => `<tr><td>${i+1}</td><td style="text-align:right;"><b>${esc(r.student_name)}</b></td><td>${esc(r.class_full)}</td><td dir="ltr">${esc((r.date_time||"").slice(11,16)||"—")}</td><td>${esc(r.reason||"—")}</td><td>${esc(r.recorded_by||"—")}</td></tr>`).join("") : `<tr><td colspan="6">لا توجد حالات تأخير مسجلة اليوم.</td></tr>`;
+    sectionsHtml += `<h3>⏰ كشف التأخير الصباحي — ${esc(dtNow)} (${td.length})</h3><table><thead><tr><th>م</th><th>اسم الطالب</th><th>الصف والشعبة</th><th>الساعة</th><th>السبب</th><th>المُدخِل</th></tr></thead><tbody>${rowsT}</tbody></table>`;
+  }
+  if (kind === "abs" || kind === "all") {
+    const rowsA = ab.length ? ab.map((r, i) => `<tr><td>${i+1}</td><td style="text-align:right;"><b>${esc(r.student_name)}</b></td><td>${esc(r.class_full)}</td><td>${esc(r.print_status||"—")}</td><td>${r.recorded_in_ajyal ? "معتمد بأجيال" : "مدرسي فقط"}</td><td>${esc(r.recorded_by||"—")}</td></tr>`).join("") : `<tr><td colspan="6">لا توجد حالات غياب مسجلة اليوم.</td></tr>`;
+    sectionsHtml += `<h3 style="margin-top:16px;">📋 كشف الغياب المدرسي — ${esc(dtNow)} (${ab.length})</h3><table><thead><tr><th>م</th><th>اسم الطالب</th><th>الصف والشعبة</th><th>الحالة</th><th>أجيال</th><th>المُدخِل</th></tr></thead><tbody>${rowsA}</tbody></table>`;
+  }
+  const htmlDoc = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>كشف الحضور والتأخير — ${esc(dtNow)}</title><style>@page{size:A4 portrait;margin:10mm;}body{font-family:Arial,Tahoma,sans-serif;direction:rtl;color:#0f172a;}h2,h3{margin:6px 0;color:#1e3a8a;}table{width:100%;border-collapse:collapse;margin-top:6px;text-align:center;}th{background:#1e3a8a;color:#fff;padding:7px;border:1px solid #0f172a;font-size:13px;}td{padding:6px;border:1px solid #475569;font-size:13px;font-weight:bold;}.ftr{margin-top:20px;text-align:center;font-size:12px;color:#475569;border-top:1px solid #cbd5e1;padding-top:8px;}</style></head><body><h2>مدرسة إسكان أبو نصير الثانوية للبنين</h2>${sectionsHtml}<div class="ftr">EduFlow | Integrated School ERP System — برمجة وإشراف: الدكتور عمّار القواقنة</div></body></html>`;
+  const w = window.open("", "_blank", "width=950,height=780");
+  if (w) { w.document.open(); w.document.write(htmlDoc); w.document.close(); w.focus(); setTimeout(() => w.print(), 350); }
+  else { window.print(); }
 }
 
 async function undoEntry(kind, recId) {
@@ -769,6 +841,106 @@ async function undoEntry(kind, recId) {
     enterApp(r);
     showMsg("actionBanner", r.action_message || "🗑️ تم الحذف.", "ok");
   } catch (e) { showMsg("actionBanner", "❌ " + e.message, "err"); }
+}
+
+
+function fuzzyFindStudentIdLocal(rawName, pool) {
+  const nq = normAr(rawName);
+  if (!nq || nq.length < 3) return null;
+  const qToks = nq.split(" ").filter(t => t.length >= 2);
+  let bestId = null, bestSc = 0;
+  for (const st of pool) {
+    const sn = normAr(st.name);
+    if (sn === nq) return Number(st.id);
+    const sToks = sn.split(" ").filter(t => t.length >= 2);
+    let hits = 0;
+    for (const qt of qToks) { if (sToks.some(rt => rt === qt || (qt.length >= 3 && rt.includes(qt)))) hits++; }
+    const sc = hits / Math.max(1, qToks.length);
+    if (sc > bestSc && sc >= 0.65) { bestSc = sc; bestId = Number(st.id); }
+  }
+  return bestId;
+}
+
+async function runPortalAiCamera(kind, inputEl) {
+  const file = inputEl && inputEl.files && inputEl.files[0];
+  if (!file) return;
+  const inlId = kind === "tard" ? "tInlineMsg" : "aInlineMsg";
+  const ui = (SESS.data && SESS.data.ui_controls) || {};
+  const edgeUrl = (ui.ai_edge_function_url || (SB_URL + "/functions/v1/eduflow-ai-scan")).trim();
+  notifyBoth(inlId, "⏳ جاري تحليل صورة الكشف بالذكاء الاصطناعي ومطابقة الأسماء...", "warn");
+  try {
+    const b64 = await new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(String(fr.result || "").split(",")[1] || "");
+      fr.onerror = reject;
+      fr.readAsDataURL(file);
+    });
+    const px = kind === "tard" ? "t" : "a";
+    const gVal = document.getElementById(px + "Grade").value;
+    const sVal = document.getElementById(px + "Sec").value;
+    const pool = (SESS.data.students || []).filter(st => (!gVal || st.grade === gVal) && (!sVal || st.section === sVal));
+    const res = await fetch(edgeUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SB_KEY, "Authorization": `Bearer ${SB_KEY}` },
+      body: JSON.stringify({
+        p_identifier: SESS.ident, p_pin: SESS.pin,
+        portal_type: "attendance", scan_mode: (kind === "tard" ? "tardiness" : "absence"),
+        image_base64: b64, image_mime: file.type || "image/jpeg",
+        students: pool.slice(0, 150)
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) { notifyBoth(inlId, (data && data.message) || "⚠️ تعذر الاتصال ببوابة الذكاء الاصطناعي (تأكد من نشر Edge Function).", "err"); return; }
+    let added = 0, rev = 0;
+    for (const r of (data.rows || [])) {
+      let sid = Number(r.student_id || 0);
+      if (!sid || !STU_BY_ID[sid]) sid = fuzzyFindStudentIdLocal(r.paper_name || "", pool) || 0;
+      if (sid && STU_BY_ID[sid]) {
+        PICKED[kind].add(sid);
+        added++;
+        if (r.confidence !== "high") rev++;
+      }
+      if (kind === "tard" && r.reason && !document.getElementById("tReason").value) {
+        document.getElementById("tNotes").value = r.reason;
+      }
+    }
+    renderChips(kind);
+    renderDropdown(kind);
+    notifyBoth(inlId, `🤖 تم التقاط ومطابقة (${added}) طالب من الصورة تلقائياً` + (rev ? ` (منهم ${rev} يُنصح بمراجعتهم سريعاً)` : "") + " — راجعهم ثم اضغط حفظ.", added ? "ok" : "warn");
+  } catch (e) {
+    notifyBoth(inlId, "❌ خطأ في تحليل الصورة: " + (e.message || e), "err");
+  } finally {
+    inputEl.value = "";
+  }
+}
+
+function runPortalVoice(kind) {
+  const inlId = kind === "tard" ? "tInlineMsg" : "aInlineMsg";
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { notifyBoth(inlId, "⚠️ متصفح هذا الجهاز لا يدعم الإملاء الصوتي المباشر (استخدم Chrome أو Edge).", "warn"); return; }
+  const rec = new SR();
+  rec.lang = "ar-JO";
+  rec.interimResults = false;
+  notifyBoth(inlId, "🎤 تحدّث الآن بأسماء الطلبة (مثال: محمد العلي وخالد الزعبي)...", "warn");
+  rec.onresult = (ev) => {
+    const txt = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || "";
+    if (!txt) return;
+    const px = kind === "tard" ? "t" : "a";
+    const gVal = document.getElementById(px + "Grade").value;
+    const sVal = document.getElementById(px + "Sec").value;
+    const pool = (SESS.data.students || []).filter(st => (!gVal || st.grade === gVal) && (!sVal || st.section === sVal));
+    const parts = txt.split(/[,،]|\s+و\s+/).map(x => x.trim()).filter(x => x.length >= 3);
+    let hits = 0;
+    for (const p of parts) {
+      const sid = fuzzyFindStudentIdLocal(p, pool);
+      if (sid && STU_BY_ID[sid]) { PICKED[kind].add(sid); hits++; }
+    }
+    renderChips(kind);
+    renderDropdown(kind);
+    notifyBoth(inlId, `🎤 سمعت: «${txt}» — تم تحديد (${hits}) طالب تلقائياً.`, hits ? "ok" : "warn");
+  };
+  rec.onerror = (e) => notifyBoth(inlId, "⚠️ تعذر التقاط الصوت: " + (e.error || ""), "err");
+  rec.start();
 }
 
 document.addEventListener("click", function(e) {
