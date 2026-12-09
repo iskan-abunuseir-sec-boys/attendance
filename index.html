@@ -144,7 +144,7 @@
   @media (forced-colors: active) { .btn,.tab-btn,.card,.top-bar,input,select,.ms-control{border:2px solid ButtonText !important;} }
 </style>
 </head>
-<body class="dark">
+<body>
 <div class="wrap">
   <div class="top-bar">
     <div class="brand">
@@ -155,7 +155,8 @@
       </div>
     </div>
     <div style="display:flex; gap:8px; align-items:center;">
-      <button class="btn btn-sec btn-sm" id="btnTheme" onclick="toggleTheme()">☀️ الوضع الفاتح</button>
+      <button class="btn btn-sec btn-sm" id="btnTheme" onclick="toggleTheme()">🌙 الوضع الداكن</button>
+      <button class="btn btn-sec btn-sm hidden" id="btnChangePin" onclick="openPinModal()">🔐 تغيير الرمز</button>
       <button class="btn btn-danger btn-sm hidden" id="btnLogout" onclick="logout()">🚪 خروج</button>
     </div>
   </div>
@@ -189,12 +190,38 @@
       <input id="inPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="current-password">
       <button class="btn btn-full" onclick="loginWithPin()">🔓 دخول البوابة</button>
       <button class="btn btn-sec btn-full" style="margin-top:8px;" onclick="resetAuthStep()">↩️ تغيير الرقم</button>
+      <button class="btn btn-sec btn-full" style="margin-top:8px;" id="lnkForgot" onclick="showRecover()">🔑 نسيت الرمز؟ استرجاعه عبر ديسكورد</button>
+    </div>
+
+    <div id="stepRecover" class="hidden">
+      <div class="msg msg-ok">🔑 سيصلك رمز مؤقت جديد في رسائل ديسكورد الخاصة بعد التحقق من تاريخ ميلادك.</div>
+      <label>🎂 تاريخ الميلاد:</label>
+      <div class="grid-2" style="grid-template-columns:1fr 1.3fr 1.1fr;">
+        <select id="rcDay"></select><select id="rcMonth"></select><select id="rcYear"></select>
+      </div>
+      <button class="btn btn-full" id="btnRecover" onclick="requestRecovery()">📨 إرسال رمز جديد إلى ديسكورد</button>
+      <button class="btn btn-sec btn-full" style="margin-top:8px;" onclick="hideEl('stepRecover'); hideEl('authMsg'); showEl('stepPin');">↩️ رجوع</button>
+    </div>
+  </div>
+
+  <div id="pinBg" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;z-index:60;padding:24px 10px;">
+    <div class="card" style="max-width:420px;width:100%;border:2px solid var(--primary);">
+      <h3 style="margin-top:0;color:var(--primary);">🔐 تغيير الرمز</h3>
+      <div id="pinModalMsg" class="msg hidden"></div>
+      <label>الرمز الحالي:</label><input id="cpOld" type="password" inputmode="numeric" maxlength="4">
+      <label>الرمز الجديد (4 أرقام):</label><input id="cpNew1" type="password" inputmode="numeric" maxlength="4">
+      <label>تأكيد الرمز الجديد:</label><input id="cpNew2" type="password" inputmode="numeric" maxlength="4">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+        <button class="btn btn-ok" onclick="changePin()">💾 حفظ</button>
+        <button class="btn btn-sec" onclick="hideEl('pinBg')">إغلاق</button>
+      </div>
     </div>
   </div>
 
   <!-- شاشة العمل بعد الدخول -->
   <div id="appSection" class="hidden">
     <div id="annBox" class="msg msg-warn hidden"></div>
+    <div id="mustChangeBox" class="msg msg-warn hidden">🔐 تدخل برمز مؤقت — يرجى تغييره الآن. <button class="btn btn-sm" onclick="openPinModal()">تغيير الرمز</button></div>
     <div class="card" style="padding:11px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
       <div>
         <div style="font-size:17px; font-weight:900; color:var(--primary);" id="staffHeader"></div>
@@ -232,6 +259,7 @@
         <div class="ms-menu hidden" id="tMenu">
           <div class="ms-menu-head">
             <span id="tMenuStat">اختر طالباً أو أكثر (المحدد: 0)</span>
+            <button type="button" class="btn btn-sec btn-sm" style="padding:3px 9px; font-size:12.5px;" onclick="pickAllShown('tard')">☑️ تحديد الظاهرين</button>
             <button type="button" class="btn btn-sec btn-sm" style="padding:3px 9px; font-size:12px;" onclick="closeDropdown('tard')">✕ إغلاق القائمة</button>
           </div>
           <div class="ms-menu-list" id="tList"></div>
@@ -309,6 +337,7 @@
         <div class="ms-menu hidden" id="aMenu">
           <div class="ms-menu-head">
             <span id="aMenuStat">اختر طالباً أو أكثر (المحدد: 0)</span>
+            <button type="button" class="btn btn-sec btn-sm" style="padding:3px 9px; font-size:12.5px;" onclick="pickAllShown('abs')">☑️ تحديد الظاهرين</button>
             <button type="button" class="btn btn-sec btn-sm" style="padding:3px 9px; font-size:12px;" onclick="closeDropdown('abs')">✕ إغلاق القائمة</button>
           </div>
           <div class="ms-menu-list" id="aList"></div>
@@ -377,6 +406,7 @@ let SESS = { ident: "", pin: "", data: null, activeTab: "" };
 let PICKED = { tard: new Set(), abs: new Set() };
 let STU_BY_ID = {};
 let TIME_MANUAL = false;
+let AI_REVIEW = { tard: new Set(), abs: new Set() };
 
 function toEnDigits(s) {
   return String(s || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
@@ -399,8 +429,11 @@ function getJordanNow() {
 }
 function toggleTheme() {
   document.body.classList.toggle("dark");
-  document.getElementById("btnTheme").textContent = document.body.classList.contains("dark") ? "☀️ الوضع الفاتح" : "🌙 الوضع الداكن";
+  const isD = document.body.classList.contains("dark");
+  document.getElementById("btnTheme").textContent = isD ? "☀️ الوضع الفاتح" : "🌙 الوضع الداكن";
+  try { localStorage.setItem("ef_ap_theme", isD ? "dark" : "light"); } catch (e) {}
 }
+try { if (localStorage.getItem("ef_ap_theme") === "dark") { document.body.classList.add("dark"); document.getElementById("btnTheme").textContent = "☀️ الوضع الفاتح"; } } catch (e) {}
 function showMsg(elId, txt, type="warn") {
   const el = document.getElementById(elId);
   el.className = "msg msg-" + type;
@@ -422,8 +455,43 @@ async function callRpc(fnName, payload) {
   return data;
 }
 
+(function initRecoverDate() {
+  document.getElementById("rcDay").innerHTML = `<option value="">اليوم</option>` + Array.from({length:31}, (_,i) => `<option value="${String(i+1).padStart(2,"0")}">${i+1}</option>`).join("");
+  const mm = ["كانون الثاني","شباط","آذار","نيسان","أيار","حزيران","تموز","آب","أيلول","تشرين الأول","تشرين الثاني","كانون الأول"];
+  document.getElementById("rcMonth").innerHTML = `<option value="">الشهر</option>` + mm.map((m,i) => `<option value="${String(i+1).padStart(2,"0")}">${m} (${i+1})</option>`).join("");
+  const y = new Date().getFullYear(); let h = `<option value="">السنة</option>`; for (let k = y - 18; k >= y - 75; k--) h += `<option value="${k}">${k}</option>`;
+  document.getElementById("rcYear").innerHTML = h;
+})();
+function showRecover() { hideEl("stepPin"); hideEl("authMsg"); showEl("stepRecover"); }
+async function requestRecovery() {
+  const d = document.getElementById("rcDay").value, m = document.getElementById("rcMonth").value, y = document.getElementById("rcYear").value;
+  if (!d || !m || !y) { showMsg("authMsg", "⚠️ اختر اليوم والشهر والسنة.", "warn"); return; }
+  document.getElementById("btnRecover").disabled = true;
+  try {
+    const r = await callRpc("portal_request_pin_recovery", { p_portal: "attendance", p_identifier: SESS.ident, p_birth_date: `${y}-${m}-${d}` });
+    showMsg("authMsg", r.message || "", r.ok ? "ok" : "err");
+    if (r.ok) { hideEl("stepRecover"); showEl("stepPin"); }
+  } catch (e) { showMsg("authMsg", "❌ " + e.message, "err"); }
+  finally { document.getElementById("btnRecover").disabled = false; }
+}
+function openPinModal() { ["cpOld","cpNew1","cpNew2"].forEach(i => document.getElementById(i).value = ""); hideEl("pinModalMsg"); showEl("pinBg"); }
+async function changePin() {
+  const o = toEnDigits(document.getElementById("cpOld").value).replace(/[^0-9]/g, "");
+  const n1 = toEnDigits(document.getElementById("cpNew1").value).replace(/[^0-9]/g, "");
+  const n2 = toEnDigits(document.getElementById("cpNew2").value).replace(/[^0-9]/g, "");
+  if (n1.length !== 4 || n1 !== n2) { showMsg("pinModalMsg", "⚠️ الرمز الجديد يجب أن يكون 4 أرقام متطابقة.", "err"); return; }
+  try {
+    const r = await callRpc("portal_change_pin", { p_portal: "attendance", p_identifier: SESS.ident, p_old_pin: o, p_new_pin: n1 });
+    showMsg("pinModalMsg", r.message || "", r.ok ? "ok" : "err");
+    if (r.ok) { SESS.pin = n1; hideEl("mustChangeBox"); setTimeout(() => hideEl("pinBg"), 900); }
+  } catch (e) { showMsg("pinModalMsg", "❌ " + e.message, "err"); }
+}
+let IDLE_T = null;
+function bumpIdle() { clearTimeout(IDLE_T); if (!SESS.pin) return; IDLE_T = setTimeout(() => { logout(); showMsg("authMsg", "🔒 تم تسجيل الخروج تلقائياً بعد 20 دقيقة من عدم النشاط.", "warn"); }, 20 * 60 * 1000); }
+["click", "keydown", "touchstart"].forEach(ev => document.addEventListener(ev, bumpIdle, { passive: true }));
+
 function resetAuthStep() {
-  hideEl("stepActivate"); hideEl("stepPin"); hideEl("authMsg"); showEl("stepId");
+  hideEl("stepActivate"); hideEl("stepPin"); hideEl("stepRecover"); hideEl("authMsg"); showEl("stepId");
   document.getElementById("inVerify").value = "";
   document.getElementById("inNewPin").value = "";
   document.getElementById("inNewPin2").value = "";
@@ -457,6 +525,7 @@ async function checkAccount() {
       showEl("stepActivate");
     } else {
       document.getElementById("pinWelcome").textContent = r.message;
+      document.getElementById("lnkForgot").classList.toggle("hidden", r.allow_pin_recovery === false);
       showEl("stepPin");
       document.getElementById("inPin").focus();
     }
@@ -493,6 +562,7 @@ async function loginWithPin() {
     const r = await callRpc("attendance_portal_login_pin", { p_identifier: SESS.ident, p_pin: p });
     if (!r.ok) { showMsg("authMsg", r.message || "كلمة المرور غير صحيحة.", "err"); return; }
     SESS.pin = p;
+    document.getElementById("inPin").value = "";
     enterApp(r);
   } catch (e) {
     showMsg("authMsg", "❌ " + e.message, "err");
@@ -503,7 +573,7 @@ function logout() {
   SESS = { ident: "", pin: "", data: null, activeTab: "" };
   PICKED = { tard: new Set(), abs: new Set() };
   TIME_MANUAL = false;
-  hideEl("appSection"); hideEl("btnLogout");
+  hideEl("appSection"); hideEl("btnLogout"); hideEl("btnChangePin"); clearTimeout(IDLE_T);
   showEl("authSection"); resetAuthStep();
   document.getElementById("inPin").value = "";
 }
@@ -565,7 +635,10 @@ function enterApp(payload) {
   STU_BY_ID = {};
   (payload.students || []).forEach(s => { STU_BY_ID[Number(s.id)] = s; });
 
-  hideEl("authSection"); showEl("appSection"); showEl("btnLogout");
+  hideEl("authSection"); showEl("appSection"); showEl("btnLogout"); bumpIdle();
+  const _ui0 = payload.ui_controls || {};
+  if (_ui0.allow_change_pin === false) hideEl("btnChangePin"); else showEl("btnChangePin");
+  if ((payload.staff || {}).must_change_pin) showEl("mustChangeBox"); else hideEl("mustChangeBox");
   if (payload.announcement) { showMsg("annBox", "📢 " + payload.announcement, "warn"); } else { hideEl("annBox"); }
 
   const stf = payload.staff || {};
@@ -620,6 +693,7 @@ function enterApp(payload) {
   if (ui.allow_daily_log_tab !== false) tabs.push(["log", "📊 سجل اليوم"]);
   tabsEl.innerHTML = tabs.map(([k, lbl]) => `<button class="tab-btn" id="tab_${k}" onclick="switchTab('${k}')">${lbl}</button>`).join("");
 
+  if (!tabs.length) { tabsEl.innerHTML = `<div class="msg msg-warn">لا توجد صلاحيات مفعّلة لحسابك حالياً.</div>`; return; }
   if (!SESS.activeTab || !tabs.some(x => x[0] === SESS.activeTab)) SESS.activeTab = tabs[0][0];
   switchTab(SESS.activeTab);
   renderChips("tard");
@@ -643,6 +717,7 @@ function switchTab(k) {
 function clearForm(kind) {
   const px = kind === "tard" ? "t" : "a";
   PICKED[kind].clear();
+  AI_REVIEW[kind].clear();
   document.getElementById(px + "Search").value = "";
   if (kind === "tard") {
     document.getElementById("tReason").value = "";
@@ -659,7 +734,16 @@ function clearForm(kind) {
   if (inl) inl.classList.add("hidden");
 }
 
+function pickAllShown(kind) {
+  const px = kind === "tard" ? "t" : "a";
+  const g = document.getElementById(px + "Grade").value, s = document.getElementById(px + "Sec").value, q = normAr(document.getElementById(px + "Search").value);
+  if (!g && !s && !q) { notifyBoth(kind === "tard" ? "tInlineMsg" : "aInlineMsg", "⚠️ اختر الصف/الشعبة أو ابحث أولاً قبل تحديد الكل.", "warn"); return; }
+  const done = new Set(((kind === "tard" ? SESS.data.today_tardiness : SESS.data.today_absences) || []).map(x => Number(x.student_id)));
+  (SESS.data.students || []).filter(st => (!g || st.grade === g) && (!s || st.section === s) && (!q || normAr(st.name).includes(q)) && !done.has(Number(st.id))).forEach(st => PICKED[kind].add(Number(st.id)));
+  renderDropdown(kind); renderChips(kind);
+}
 function toggleStuPick(kind, id) {
+  AI_REVIEW[kind].delete(id);
   if (PICKED[kind].has(id)) PICKED[kind].delete(id); else PICKED[kind].add(id);
   renderDropdown(kind);
   renderChips(kind);
@@ -679,7 +763,8 @@ function renderChips(kind) {
   box.innerHTML = ids.map(id => {
     const st = STU_BY_ID[id] || { name: "#" + id, grade: "", section: "" };
     const cls = (st.grade && st.section) ? ` (${st.grade}/${st.section})` : "";
-    return `<span class="chip">${esc(st.name)}${esc(cls)} <button type="button" title="إزالة" onclick="toggleStuPick('${kind}', ${id})">✕</button></span>`;
+    const rv = AI_REVIEW[kind].has(id);
+    return `<span class="chip"${rv ? ' style="background:#b45309;color:#fff;" title="التقطه الذكاء الاصطناعي/الصوت — تحقّق منه"' : ""}>${rv ? "🟡 " : ""}${esc(st.name)}${esc(cls)} <button type="button" title="إزالة" onclick="toggleStuPick('${kind}', ${id})">✕</button></span>`;
   }).join("");
 }
 
@@ -889,7 +974,17 @@ async function runPortalAiCamera(kind, inputEl) {
   try {
     const b64 = await new Promise((resolve, reject) => {
       const fr = new FileReader();
-      fr.onload = () => resolve(String(fr.result || "").split(",")[1] || "");
+      fr.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const MX = 1800, k = Math.min(1, MX / Math.max(img.width, img.height));
+          const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL("image/jpeg", 0.88).split(",")[1] || "");
+        };
+        img.onerror = () => resolve(String(fr.result || "").split(",")[1] || "");
+        img.src = fr.result;
+      };
       fr.onerror = reject;
       fr.readAsDataURL(file);
     });
@@ -903,7 +998,7 @@ async function runPortalAiCamera(kind, inputEl) {
       body: JSON.stringify({
         p_identifier: SESS.ident, p_pin: SESS.pin,
         portal_type: "attendance", scan_mode: (kind === "tard" ? "tardiness" : "absence"),
-        image_base64: b64, image_mime: file.type || "image/jpeg",
+        image_base64: b64, image_mime: "image/jpeg",
         students: pool.slice(0, 150)
       })
     });
@@ -915,6 +1010,7 @@ async function runPortalAiCamera(kind, inputEl) {
       if (!sid || !STU_BY_ID[sid]) sid = fuzzyFindStudentIdLocal(r.paper_name || "", pool) || 0;
       if (sid && STU_BY_ID[sid]) {
         PICKED[kind].add(sid);
+        if (r.confidence !== "high") AI_REVIEW[kind].add(sid);
         added++;
         if (r.confidence !== "high") rev++;
       }
@@ -951,7 +1047,7 @@ function runPortalVoice(kind) {
     let hits = 0;
     for (const p of parts) {
       const sid = fuzzyFindStudentIdLocal(p, pool);
-      if (sid && STU_BY_ID[sid]) { PICKED[kind].add(sid); hits++; }
+      if (sid && STU_BY_ID[sid]) { PICKED[kind].add(sid); AI_REVIEW[kind].add(sid); hits++; }
     }
     renderChips(kind);
     renderDropdown(kind);
