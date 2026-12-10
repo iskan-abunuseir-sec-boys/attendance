@@ -407,6 +407,8 @@ let PICKED = { tard: new Set(), abs: new Set() };
 let STU_BY_ID = {};
 let TIME_MANUAL = false;
 let AI_REVIEW = { tard: new Set(), abs: new Set() };
+let PER_STU = { tard: {}, abs: {} };  // سبب التأخير / عذر الغياب لكل طالب (من الإملاء الذكي أو التبديل اليدوي)
+let AP_VOICE = { rec: null, on: false, buf: "", kind: "" };
 
 function toEnDigits(s) {
   return String(s || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
@@ -718,6 +720,7 @@ function clearForm(kind) {
   const px = kind === "tard" ? "t" : "a";
   PICKED[kind].clear();
   AI_REVIEW[kind].clear();
+  PER_STU[kind] = {};
   document.getElementById(px + "Search").value = "";
   if (kind === "tard") {
     document.getElementById("tReason").value = "";
@@ -742,8 +745,11 @@ function pickAllShown(kind) {
   (SESS.data.students || []).filter(st => (!g || st.grade === g) && (!s || st.section === s) && (!q || normAr(st.name).includes(q)) && !done.has(Number(st.id))).forEach(st => PICKED[kind].add(Number(st.id)));
   renderDropdown(kind); renderChips(kind);
 }
+function stuExcuse(id) { const el = document.getElementById("aExcuse"); return PER_STU.abs[id] || (el ? el.value : "") || "بدون عذر"; }
+function flipStuExcuse(id) { PER_STU.abs[id] = stuExcuse(id) === "بعذر" ? "بدون عذر" : "بعذر"; renderChips("abs"); }
 function toggleStuPick(kind, id) {
   AI_REVIEW[kind].delete(id);
+  delete PER_STU[kind][id];
   if (PICKED[kind].has(id)) PICKED[kind].delete(id); else PICKED[kind].add(id);
   renderDropdown(kind);
   renderChips(kind);
@@ -764,7 +770,10 @@ function renderChips(kind) {
     const st = STU_BY_ID[id] || { name: "#" + id, grade: "", section: "" };
     const cls = (st.grade && st.section) ? ` (${st.grade}/${st.section})` : "";
     const rv = AI_REVIEW[kind].has(id);
-    return `<span class="chip"${rv ? ' style="background:#b45309;color:#fff;" title="التقطه الذكاء الاصطناعي/الصوت — تحقّق منه"' : ""}>${rv ? "🟡 " : ""}${esc(st.name)}${esc(cls)} <button type="button" title="إزالة" onclick="toggleStuPick('${kind}', ${id})">✕</button></span>`;
+    const extra = kind === "abs"
+      ? ` <button type="button" title="تبديل العذر لهذا الطالب" onclick="flipStuExcuse(${id})">(${esc(stuExcuse(id))})</button>`
+      : (PER_STU.tard[id] ? ` <span title="سبب التأخير">(${esc(PER_STU.tard[id])})</span>` : "");
+    return `<span class="chip"${rv ? ' style="background:#b45309;color:#fff;" title="التقطه الذكاء الاصطناعي/الصوت — تحقّق منه"' : ""}>${rv ? "🟡 " : ""}${esc(st.name)}${esc(cls)}${extra} <button type="button" title="إزالة" onclick="toggleStuPick('${kind}', ${id})">✕</button></span>`;
   }).join("");
 }
 
@@ -865,12 +874,18 @@ async function submitTardiness() {
   const dtVal = (tDateEl ? toEnDigits(tDateEl.value).trim() : "") || jNow.date;
   const tmVal = TIME_MANUAL ? ((tTimeEl ? toEnDigits(tTimeEl.value).trim() : "") || jNow.time) : jNow.time;
   try {
-    const r = await callRpc("attendance_portal_submit_tardiness", {
-      p_identifier: SESS.ident, p_pin: SESS.pin, p_student_ids: ids,
-      p_date: dtVal, p_time: tmVal,
-      p_reason: tReasonEl ? (tReasonEl.value || "") : "",
-      p_notes: tNotesEl ? (tNotesEl.value || "") : ""
-    });
+    const baseReason = tReasonEl ? (tReasonEl.value || "") : "";
+    const groups = {};
+    ids.forEach(id => { const rs = PER_STU.tard[id] || baseReason; (groups[rs] = groups[rs] || []).push(id); });
+    let r = null;
+    for (const rs of Object.keys(groups)) {
+      r = await callRpc("attendance_portal_submit_tardiness", {
+        p_identifier: SESS.ident, p_pin: SESS.pin, p_student_ids: groups[rs],
+        p_date: dtVal, p_time: tmVal, p_reason: rs,
+        p_notes: tNotesEl ? (tNotesEl.value || "") : ""
+      });
+      if (!r || !r.ok) break;
+    }
     if (!r || !r.ok) { notifyBoth("tInlineMsg", (r && r.message) ? r.message : "❌ تعذر حفظ التأخير الصباحي.", "err"); return; }
     clearForm("tard");
     enterApp(r);
@@ -897,10 +912,17 @@ async function submitAbsence() {
   const aExcEl = document.getElementById("aExcuse");
   const dtVal = (aDateEl ? toEnDigits(aDateEl.value).trim() : "") || getJordanNow().date;
   try {
-    const r = await callRpc("attendance_portal_submit_absence", {
-      p_identifier: SESS.ident, p_pin: SESS.pin, p_student_ids: ids,
-      p_date: dtVal, p_excuse: aExcEl ? (aExcEl.value || "بدون عذر") : "بدون عذر"
-    });
+    const groups = {};
+    ids.forEach(id => { const ex = stuExcuse(id); (groups[ex] = groups[ex] || []).push(id); });
+    let r = null; const parts = [];
+    for (const ex of Object.keys(groups)) {
+      r = await callRpc("attendance_portal_submit_absence", {
+        p_identifier: SESS.ident, p_pin: SESS.pin, p_student_ids: groups[ex], p_date: dtVal, p_excuse: ex
+      });
+      if (!r || !r.ok) break;
+      parts.push(`${ex}: ${groups[ex].length}`);
+    }
+    if (r && r.ok && parts.length > 1) r.action_message = (r.action_message || "✅ تم الحفظ.") + " (" + parts.join(" • ") + ")";
     if (!r || !r.ok) { notifyBoth("aInlineMsg", (r && r.message) ? r.message : "❌ تعذر حفظ الغياب المدرسي.", "err"); return; }
     clearForm("abs");
     enterApp(r);
@@ -1030,31 +1052,84 @@ async function runPortalAiCamera(kind, inputEl) {
 
 function runPortalVoice(kind) {
   const inlId = kind === "tard" ? "tInlineMsg" : "aInlineMsg";
+  const btn = document.getElementById(kind === "tard" ? "btnTAiVoice" : "btnAAiVoice");
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { notifyBoth(inlId, "⚠️ متصفح هذا الجهاز لا يدعم الإملاء الصوتي المباشر (استخدم Chrome أو Edge).", "warn"); return; }
+  if (AP_VOICE.on) {
+    AP_VOICE.on = false;
+    try { AP_VOICE.rec.stop(); } catch (e) {}
+    btn.textContent = "🎤 إملاء صوتي بالأسماء";
+    finishPortalVoice(AP_VOICE.kind);
+    return;
+  }
   const rec = new SR();
-  rec.lang = "ar-JO";
-  rec.interimResults = false;
-  notifyBoth(inlId, "🎤 تحدّث الآن بأسماء الطلبة...", "warn");
+  rec.lang = "ar-JO"; rec.continuous = true; rec.interimResults = true;
+  AP_VOICE = { rec, on: true, buf: "", kind };
+  btn.textContent = "⏹️ انتهيت — طبّق ما قلته";
+  notifyBoth(inlId, kind === "abs"
+    ? "🎤 تحدّث بحرية، مثل: «محمد أحمد خالد وسمير خالد بعذر، ويزن عمر بدون عذر» ثم اضغط «انتهيت»."
+    : "🎤 تحدّث بحرية، مثل: «محمد أحمد وخالد يوسف أزمة سير، وسامر علي مريض» ثم اضغط «انتهيت».", "warn");
   rec.onresult = (ev) => {
-    const txt = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || "";
-    if (!txt) return;
-    const px = kind === "tard" ? "t" : "a";
-    const gVal = document.getElementById(px + "Grade").value;
-    const sVal = document.getElementById(px + "Sec").value;
-    const pool = (SESS.data.students || []).filter(st => (!gVal || st.grade === gVal) && (!sVal || st.section === sVal));
-    const parts = txt.split(/[,،]|\s+و\s+/).map(x => x.trim()).filter(x => x.length >= 3);
-    let hits = 0;
-    for (const p of parts) {
-      const sid = fuzzyFindStudentIdLocal(p, pool);
-      if (sid && STU_BY_ID[sid]) { PICKED[kind].add(sid); AI_REVIEW[kind].add(sid); hits++; }
-    }
-    renderChips(kind);
-    renderDropdown(kind);
-    notifyBoth(inlId, `🎤 سمعت: «${txt}» — تم تحديد (${hits}) طالب تلقائياً.`, hits ? "ok" : "warn");
+    let fin = "", tmp = "";
+    for (let i = ev.resultIndex; i < ev.results.length; i++) { const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) fin += t + " "; else tmp += t; }
+    if (fin) AP_VOICE.buf += fin;
+    notifyBoth(inlId, "🎤 " + (AP_VOICE.buf + tmp).trim(), "warn");
   };
-  rec.onerror = (e) => notifyBoth(inlId, "⚠️ تعذر التقاط الصوت: " + (e.error || ""), "err");
-  rec.start();
+  rec.onerror = (e) => { if (e.error !== "no-speech") notifyBoth(inlId, "⚠️ تعذر التقاط الصوت: " + (e.error || ""), "err"); };
+  rec.onend = () => { if (AP_VOICE.on) { try { rec.start(); } catch (e) {} } };
+  try { rec.start(); } catch (e) {}
+}
+
+async function finishPortalVoice(kind) {
+  const inlId = kind === "tard" ? "tInlineMsg" : "aInlineMsg";
+  const txt = (AP_VOICE.buf || "").trim();
+  if (!txt) { notifyBoth(inlId, "ℹ️ لم يُسمع شيء.", "warn"); return; }
+  const px = kind === "tard" ? "t" : "a";
+  const gVal = document.getElementById(px + "Grade").value;
+  const sVal = document.getElementById(px + "Sec").value;
+  const pool = (SESS.data.students || []).filter(st => (!gVal || st.grade === gVal) && (!sVal || st.section === sVal));
+  const ui = (SESS.data && SESS.data.ui_controls) || {};
+  let hits = 0, rev = 0;
+  if (ui.allow_ai_voice_input !== false) {
+    notifyBoth(inlId, "⏳ جاري فهم ما قلته بالذكاء الاصطناعي...", "warn");
+    try {
+      const edgeUrl = (ui.ai_edge_function_url || (SB_URL + "/functions/v1/eduflow-ai-scan")).trim();
+      const aExc = document.getElementById("aExcuse");
+      const res = await fetch(edgeUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "apikey": SB_KEY, "Authorization": `Bearer ${SB_KEY}` },
+        body: JSON.stringify({
+          p_identifier: SESS.ident, p_pin: SESS.pin, portal_type: "attendance",
+          scan_mode: kind === "tard" ? "voice_tardiness" : "voice_absence", transcript: txt,
+          students: pool.slice(0, 400).map(st => ({ id: st.id, name: st.name })),
+          default_excuse: aExc ? aExc.value : "بدون عذر"
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error((data && data.message) || "تعذر الاتصال");
+      for (const r of (data.rows || [])) {
+        let sid = Number(r.student_id || 0);
+        if (!sid || !STU_BY_ID[sid]) sid = fuzzyFindStudentIdLocal(r.paper_name || "", pool) || 0;
+        if (!sid || !STU_BY_ID[sid]) continue;
+        PICKED[kind].add(sid); hits++;
+        if (r.confidence !== "high") { AI_REVIEW[kind].add(sid); rev++; }
+        if (kind === "abs" && r.excuse_type) PER_STU.abs[sid] = r.excuse_type;
+        if (kind === "tard" && r.reason) PER_STU.tard[sid] = r.reason;
+      }
+      renderChips(kind); renderDropdown(kind);
+      notifyBoth(inlId, `🎤 سمعت: «${txt}» — تم تحديد (${hits}) طالب` + (rev ? ` (منهم ${rev} بالأصفر يحتاجون تأكيداً)` : "") + " — راجع الأسماء ثم اضغط حفظ.", hits ? "ok" : "warn");
+      return;
+    } catch (e) {
+      notifyBoth(inlId, "ℹ️ تعذر الفهم الذكي (" + (e.message || e) + ") — سأستخدم الفهم المحلي.", "warn");
+    }
+  }
+  const parts = txt.split(/[,،]|\s+و\s+/).map(x => x.trim()).filter(x => x.length >= 3);
+  for (const p of parts) {
+    const sid = fuzzyFindStudentIdLocal(p, pool);
+    if (sid && STU_BY_ID[sid]) { PICKED[kind].add(sid); AI_REVIEW[kind].add(sid); hits++; }
+  }
+  renderChips(kind); renderDropdown(kind);
+  notifyBoth(inlId, `🎤 سمعت: «${txt}» — تم تحديد (${hits}) طالب تلقائياً.`, hits ? "ok" : "warn");
 }
 
 document.addEventListener("click", function(e) {
