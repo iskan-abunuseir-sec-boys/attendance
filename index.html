@@ -194,10 +194,18 @@
     </div>
 
     <div id="stepRecover" class="hidden">
-      <div class="msg msg-ok">🔑 سيصلك رمز مؤقت جديد في رسائل ديسكورد الخاصة بعد التحقق من تاريخ ميلادك.</div>
+      <div class="msg msg-ok">🔑 سيصلك رمز مؤقت جديد في رسائل ديسكورد الخاصة بعد التحقق من هويتك.</div>
+      <div id="rcSecondBox" class="hidden">
+        <label id="lblRcSecond" for="rcSecond">🆔 رقمك الوطني:</label>
+        <input id="rcSecond" type="tel" inputmode="numeric" autocomplete="off">
+      </div>
       <label>🎂 تاريخ الميلاد:</label>
       <div class="grid-2" style="grid-template-columns:1fr 1.3fr 1.1fr;">
         <select id="rcDay"></select><select id="rcMonth"></select><select id="rcYear"></select>
+      </div>
+      <div id="rcPhoneBox" class="hidden">
+        <label for="rcPhone4">📱 آخر 4 أرقام من رقم هاتفك المسجّل في المدرسة:</label>
+        <input id="rcPhone4" type="tel" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
       </div>
       <button class="btn btn-full" id="btnRecover" onclick="requestRecovery()">📨 إرسال رمز جديد إلى ديسكورد</button>
       <button class="btn btn-sec btn-full" style="margin-top:8px;" onclick="hideEl('stepRecover'); hideEl('authMsg'); showEl('stepPin');">↩️ رجوع</button>
@@ -464,13 +472,31 @@ async function callRpc(fnName, payload) {
   const y = new Date().getFullYear(); let h = `<option value="">السنة</option>`; for (let k = y - 18; k >= y - 75; k--) h += `<option value="${k}">${k}</option>`;
   document.getElementById("rcYear").innerHTML = h;
 })();
-function showRecover() { hideEl("stepPin"); hideEl("authMsg"); showEl("stepRecover"); }
+let REC = { second: "", phone4: false, v2: true };
+async function showRecover() {
+  hideEl("stepPin"); hideEl("authMsg");
+  document.getElementById("rcSecond").value = ""; document.getElementById("rcPhone4").value = "";
+  REC = { second: "", phone4: false, v2: true };
+  try {
+    const q = await callRpc("portal_recovery_requirements", { p_portal: "attendance", p_identifier: SESS.ident });
+    if (q && q.ok) { REC.second = q.second || ""; REC.phone4 = !!q.need_phone4; } else if (q && q.message) showMsg("authMsg", q.message, "err");
+  } catch (e) { REC.v2 = false; }
+  document.getElementById("lblRcSecond").textContent = REC.second === "ministry_id" ? "🏛️ رقمك الوزاري:" : "🆔 رقمك الوطني:";
+  document.getElementById("rcSecondBox").classList.toggle("hidden", !REC.second);
+  document.getElementById("rcPhoneBox").classList.toggle("hidden", !REC.phone4);
+  showEl("stepRecover");
+}
 async function requestRecovery() {
   const d = document.getElementById("rcDay").value, m = document.getElementById("rcMonth").value, y = document.getElementById("rcYear").value;
+  const sec = toEnDigits(document.getElementById("rcSecond").value).replace(/\D/g, ""), ph = toEnDigits(document.getElementById("rcPhone4").value).replace(/\D/g, "");
+  if (REC.second && sec.length < 4) { showMsg("authMsg", REC.second === "ministry_id" ? "⚠️ أدخل رقمك الوزاري." : "⚠️ أدخل رقمك الوطني.", "warn"); return; }
   if (!d || !m || !y) { showMsg("authMsg", "⚠️ اختر اليوم والشهر والسنة.", "warn"); return; }
+  if (REC.phone4 && ph.length !== 4) { showMsg("authMsg", "⚠️ أدخل آخر 4 أرقام من هاتفك.", "warn"); return; }
   document.getElementById("btnRecover").disabled = true;
   try {
-    const r = await callRpc("portal_request_pin_recovery", { p_portal: "attendance", p_identifier: SESS.ident, p_birth_date: `${y}-${m}-${d}` });
+    const r = REC.v2
+      ? await callRpc("portal_request_pin_recovery_v2", { p_portal: "attendance", p_identifier: SESS.ident, p_second: sec, p_birth_date: `${y}-${m}-${d}`, p_phone4: ph })
+      : await callRpc("portal_request_pin_recovery", { p_portal: "attendance", p_identifier: SESS.ident, p_birth_date: `${y}-${m}-${d}` });
     showMsg("authMsg", r.message || "", r.ok ? "ok" : "err");
     if (r.ok) { hideEl("stepRecover"); showEl("stepPin"); }
   } catch (e) { showMsg("authMsg", "❌ " + e.message, "err"); }
@@ -956,8 +982,23 @@ function printDailyReport(kind) {
   else { window.print(); }
 }
 
+/* v88: نافذة تأكيد عربية (نعم / إلغاء) */
+function efAsk(msg, yes, no) {
+  return new Promise(res => {
+    const bg = document.createElement("div");
+    bg.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:90;padding:16px;";
+    bg.innerHTML = '<div role="dialog" aria-modal="true" style="background:#fff;color:#0f172a;border:2px solid #1e3a8a;border-radius:18px;max-width:440px;width:100%;padding:18px;text-align:center;"><div style="font-size:17px;font-weight:900;line-height:1.9;margin:4px 0 14px;"></div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;"><button type="button" class="btn" data-a="1" style="background:#15803d;color:#fff;"></button><button type="button" class="btn btn-sec" data-a="0"></button></div></div>';
+    bg.querySelector('[role="dialog"] div').textContent = String(msg || "");
+    const by = bg.querySelector('[data-a="1"]'), bn = bg.querySelector('[data-a="0"]');
+    by.textContent = yes || "✅ نعم"; bn.textContent = no || "✖️ إلغاء";
+    const done = v => { bg.remove(); res(v); };
+    by.onclick = () => done(true); bn.onclick = () => done(false);
+    bg.addEventListener("click", e => { if (e.target === bg) done(false); });
+    document.body.appendChild(bg);
+  });
+}
 async function undoEntry(kind, recId) {
-  if (!confirm("هل تريد التراجع عن هذا الإدخال وحذفه من سجل اليوم؟")) return;
+  if (!(await efAsk("هل تريد التراجع عن هذا الإدخال وحذفه من سجل اليوم؟"))) return;
   try {
     const r = await callRpc("attendance_portal_delete_today_entry", {
       p_identifier: SESS.ident, p_pin: SESS.pin, p_kind: kind, p_record_id: recId
