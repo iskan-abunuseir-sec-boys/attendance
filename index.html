@@ -403,7 +403,7 @@
     </div>
   </div>
 
-  <div class="footer" style="line-height:1.85; padding:14px 10px;"><div><b>EduFlow | Integrated School ERP System</b></div><div>برمجة وإشراف: الدكتور عمّار القواقنة | Programmed &amp; Supervised by: Dr. Ammar Al-Qwaqneh</div><div dir="ltr">© 2026 Copyright. All Rights Reserved</div></div>
+  <div class="footer" style="line-height:1.85; padding:14px 10px;"><div><b>EduFlow | Integrated School ERP System</b></div><div>فكرة وتصميم وبرمجة وإشراف: الدكتور عمّار إبراهيم القواقنة | Concept, Design, Programming &amp; Supervision: Dr. Ammar Ibrahim Alqwaqneh</div><div dir="ltr">© 2026 Copyright. All Rights Reserved</div></div>
 </div>
 
 <script>
@@ -1174,6 +1174,8 @@ async function finishPortalVoice(kind) {
 }
 
 document.addEventListener("click", function(e) {
+  // v94: اختيار طالب يعيد رسم القائمة فيصبح العنصر المضغوط خارج الصفحة — لا تُغلق القائمة حتى يختار عدة طلاب
+  if (!e.target || !document.body.contains(e.target)) return;
   if (!e.target.closest("#tMsWrap")) closeDropdown("tard");
   if (!e.target.closest("#aMsWrap")) closeDropdown("abs");
 });
